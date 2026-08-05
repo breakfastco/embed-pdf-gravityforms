@@ -156,11 +156,16 @@ if ( class_exists( 'GFAddOn' ) ) {
 				return $tag;
 			}
 
-			if ( false !== strpos( $tag, 'type=' ) ) {
-				return preg_replace( '/\stype=(["\'])[^"\']*\1/', ' type="module"', $tag, 1 );
-			}
-
-			return str_replace( '<script ', '<script type="module" ', $tag );
+			/*
+			 * script_loader_tag receives inline before/after scripts concatenated
+			 * with the external tag. Only mark the external src script as a module.
+			 */
+			return preg_replace(
+				'/<script(?![^>]*\btype=)([^>]*\bsrc=)/',
+				'<script type="module"$1',
+				$tag,
+				1
+			);
 		}
 
 		/**
