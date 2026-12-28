@@ -6,12 +6,6 @@
 		maybeObserveBlockEditor();
 	});
 
-	// If the module finished before this classic script registered its listener.
-	if ( 'undefined' !== typeof pdfjsLib ) {
-		initViewers();
-		maybeObserveBlockEditor();
-	}
-
 	/**
 	 * Gravity Forms AJAX replaces #gform_wrapper_* HTML on page changes.
 	 * Re-initialize any PDF viewers in the new markup.
@@ -571,6 +565,13 @@
 		// Dispatch an event about the new scale value.
 		const event = new CustomEvent( 'epdf_gf_scale_value', { detail: newScale });
 		window.dispatchEvent(event);
+	}
+
+	// If the module finished before this classic script registered its listener.
+	// Runs last because it needs the members defined above.
+	if ( 'undefined' !== typeof pdfjsLib ) {
+		initViewers();
+		maybeObserveBlockEditor();
 	}
 
 }( window.epdfGf = window.epdfGf || {} ));
