@@ -57,11 +57,11 @@ msgstr "Sólo los PDF alojados en este sitio web y otros sitios web que incluyan
 msgid "Please enter a valid URL."
 msgstr "Por favor introduce una URL válida."
 
-#: js/field-pdf-viewer.js:479
+#: js/field-pdf-viewer.js:475
 msgid "Troubleshooting →"
 msgstr "Reportar un problema →"
 
-#: js/field-pdf-viewer.js:477
+#: js/field-pdf-viewer.js:473
 msgid "PDF Viewer Error:"
 msgstr "Error de Visor PDF:"
 

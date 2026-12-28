@@ -57,11 +57,11 @@ msgstr "Only PDFs hosted by this website and other websites listing this website
 msgid "Please enter a valid URL."
 msgstr "Please enter a valid URL."
 
-#: js/field-pdf-viewer.js:479
+#: js/field-pdf-viewer.js:475
 msgid "Troubleshooting →"
 msgstr "Troubleshooting →"
 
-#: js/field-pdf-viewer.js:477
+#: js/field-pdf-viewer.js:473
 msgid "PDF Viewer Error:"
 msgstr "PDF Viewer Error:"
 

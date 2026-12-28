@@ -62,6 +62,9 @@ Please create an [Issue on Github](https://github.com/breakfastco/embed-pdf-grav
 * [Fixed] Loads PDFs in the block editor when a Gravity Forms block contains a PDF Viewer field.
 * [Fixed] Fixes viewers on pages containing two or more forms when the PDF Viewer fields have the same field ID.
 * [Fixed] Prevents inline scripts attached to pdf.js by other code from being loaded as ES modules.
+* [Fixed] Fixes viewers not loading when pdf.js finishes loading before the viewer script.
+* [Fixed] Stops this plugin from trying to load viewers that belong to Embed PDF for WPForms when both are active.
+* [Changed] Updates the translation files.
 * [Changed] Bumps tested up to version to 7.1.4.
 
 = 1.1.6 =
