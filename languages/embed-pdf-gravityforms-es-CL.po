@@ -11,16 +11,16 @@ msgstr ""
 "Language: es_CL\n"
 "Project-Id-Version: Plugins - Embed PDF for Gravity Forms - Stable (latest release)\n"
 
-#: includes/class-gf-addon-pdf-viewer.php:257
+#: includes/class-gf-addon-pdf-viewer.php:258
 msgid "Show all pages"
 msgstr "Mostrar todas las páginas"
 
-#: includes/class-gf-addon-pdf-viewer.php:260
+#: includes/class-gf-addon-pdf-viewer.php:261
 msgid "Stacks pages vertically instead of showing one at a time."
 msgstr "Apila las páginas verticalmente en lugar de mostrar una a la vez."
 
-#: includes/class-gf-addon-pdf-viewer.php:276
-#: includes/class-gf-addon-pdf-viewer.php:290
+#: includes/class-gf-addon-pdf-viewer.php:277
+#: includes/class-gf-addon-pdf-viewer.php:291
 msgid "The download failed"
 msgstr "La descarga falló"
 
@@ -59,7 +59,7 @@ msgstr "Por favor introduce una URL válida."
 
 #: js/field-pdf-viewer.js:502
 msgid "Troubleshooting →"
-msgstr "Reportar un problema →"
+msgstr "Solución de problemas →"
 
 #: js/field-pdf-viewer.js:500
 msgid "PDF Viewer Error:"
@@ -101,31 +101,31 @@ msgid "PDF Viewer"
 msgstr "Visor PDF"
 
 #. translators: 1. An external URL.
-#: includes/class-gf-addon-pdf-viewer.php:325
+#: includes/class-gf-addon-pdf-viewer.php:326
 #, php-format
 msgid "Downloaded from %s by Embed PDF for Gravity Forms"
 msgstr "Descargado de %s por Integrador PDF para Gravity Forms"
 
 #. translators: 1. An error message.
-#: includes/class-gf-addon-pdf-viewer.php:301
+#: includes/class-gf-addon-pdf-viewer.php:302
 #, php-format
 msgid "The download failed with error \"%s\""
 msgstr "La descarga falló con el error \"%s\""
 
-#: includes/class-gf-addon-pdf-viewer.php:249
+#: includes/class-gf-addon-pdf-viewer.php:250
 msgid "Loading too small to read? Increase this value to zoom in."
 msgstr "¿Demasiada pequeña para leerla? Aumente este valor para ampliar."
 
-#: includes/class-gf-addon-pdf-viewer.php:245
+#: includes/class-gf-addon-pdf-viewer.php:246
 msgid "Initial Scale"
 msgstr "Escala Inicial"
 
-#: includes/class-gf-addon-pdf-viewer.php:238
+#: includes/class-gf-addon-pdf-viewer.php:239
 #: js/form-editor.js:228
 msgid "Choose PDF"
 msgstr "Seleccionar PDF"
 
-#: includes/class-gf-addon-pdf-viewer.php:236
+#: includes/class-gf-addon-pdf-viewer.php:237
 msgid "PDF"
 msgstr "PDF"
 

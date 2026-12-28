@@ -11,16 +11,16 @@ msgstr ""
 "Language: en_GB\n"
 "Project-Id-Version: Plugins - Embed PDF for Gravity Forms - Stable (latest release)\n"
 
-#: includes/class-gf-addon-pdf-viewer.php:257
+#: includes/class-gf-addon-pdf-viewer.php:258
 msgid "Show all pages"
 msgstr "Show all pages"
 
-#: includes/class-gf-addon-pdf-viewer.php:260
+#: includes/class-gf-addon-pdf-viewer.php:261
 msgid "Stacks pages vertically instead of showing one at a time."
 msgstr "Stacks pages vertically instead of showing one at a time."
 
-#: includes/class-gf-addon-pdf-viewer.php:276
-#: includes/class-gf-addon-pdf-viewer.php:290
+#: includes/class-gf-addon-pdf-viewer.php:277
+#: includes/class-gf-addon-pdf-viewer.php:291
 msgid "The download failed"
 msgstr "The download failed"
 
@@ -101,31 +101,31 @@ msgid "PDF Viewer"
 msgstr "PDF Viewer"
 
 #. translators: 1. An external URL.
-#: includes/class-gf-addon-pdf-viewer.php:325
+#: includes/class-gf-addon-pdf-viewer.php:326
 #, php-format
 msgid "Downloaded from %s by Embed PDF for Gravity Forms"
 msgstr "Downloaded from %s by Embed PDF for Gravity Forms"
 
 #. translators: 1. An error message.
-#: includes/class-gf-addon-pdf-viewer.php:301
+#: includes/class-gf-addon-pdf-viewer.php:302
 #, php-format
 msgid "The download failed with error \"%s\""
 msgstr "The download failed with error \"%s\""
 
-#: includes/class-gf-addon-pdf-viewer.php:249
+#: includes/class-gf-addon-pdf-viewer.php:250
 msgid "Loading too small to read? Increase this value to zoom in."
 msgstr "Loading too small to read? Increase this value to zoom in."
 
-#: includes/class-gf-addon-pdf-viewer.php:245
+#: includes/class-gf-addon-pdf-viewer.php:246
 msgid "Initial Scale"
 msgstr "Initial Scale"
 
-#: includes/class-gf-addon-pdf-viewer.php:238
+#: includes/class-gf-addon-pdf-viewer.php:239
 #: js/form-editor.js:228
 msgid "Choose PDF"
 msgstr "Choose PDF"
 
-#: includes/class-gf-addon-pdf-viewer.php:236
+#: includes/class-gf-addon-pdf-viewer.php:237
 msgid "PDF"
 msgstr "PDF"
 
