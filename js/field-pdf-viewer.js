@@ -120,14 +120,14 @@
 				return;
 			}
 			var viewport = page.getViewport({scale: pdfDoc.currentScaleValue});
-			epdfInstance.width = viewport.width;
-			epdfInstance.height = viewport.height;
+			var transform = sizeCanvas( epdfInstance, viewport );
 			epdfInstance.style.width = Math.floor( viewport.width ) + 'px';
 
 			// Render PDF page into canvas context (pdf.js v4+ requires canvas).
 			render.task = page.render({
 				canvasContext: epdfInstance.getContext('2d'),
 				canvas: epdfInstance,
+				transform: transform,
 				viewport: viewport
 			});
 
@@ -151,6 +151,34 @@
 
 		// Update page counters
 		document.getElementById( epdfInstance.id + '_page_num').textContent = pageNum;
+	}
+
+	/**
+	 * Sets the number of pixels in a canvas to match the screen. Phones and
+	 * other high resolution screens have more than one pixel per CSS pixel, and
+	 * PDFs look blurry without them. The displayed size is set in CSS.
+	 *
+	 * @param {HTMLCanvasElement} canvas
+	 * @param {Object} viewport A pdf.js page viewport.
+	 * @returns {Array} The transform pdf.js needs to fill the canvas.
+	 */
+	function sizeCanvas( canvas, viewport ) {
+		// Large canvases use a lot of memory, and iOS will not draw them.
+		var ratio = Math.min(
+			window.devicePixelRatio || 1,
+			Math.sqrt( maxCanvasPixels() / ( viewport.width * viewport.height ) )
+		);
+		canvas.width = Math.floor( viewport.width * ratio );
+		canvas.height = Math.floor( viewport.height * ratio );
+		return [ ratio, 0, 0, ratio, 0, 0 ];
+	}
+
+	/**
+	 * Half of the 16,777,216 pixel limit in Safari on iOS because viewers
+	 * showing all pages draw several at once.
+	 */
+	function maxCanvasPixels() {
+		return 8388608;
 	}
 
 	/**
@@ -243,11 +271,11 @@
 			page.width = size.width;
 			page.height = size.height;
 			sizeStackedPage( page, scale );
-			page.canvas.width = viewport.width;
-			page.canvas.height = viewport.height;
+			var transform = sizeCanvas( page.canvas, viewport );
 			page.renderTask = pdfPage.render( {
 				canvasContext: page.canvas.getContext( '2d' ),
 				canvas: page.canvas,
+				transform: transform,
 				viewport: viewport
 			} );
 			return page.renderTask.promise.then( function() {
