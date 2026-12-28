@@ -101,6 +101,7 @@ class GF_Field_PDF_Viewer extends GF_Field {
 			'css_class_setting',
 			'initial_scale_setting', /* Ours */
 			'pdf_url_setting', /* Ours */
+			'show_all_pages_setting', /* Ours */
 		);
 	}
 
@@ -137,28 +138,47 @@ class GF_Field_PDF_Viewer extends GF_Field {
 		$field_id  = sprintf( 'field_%s_%s', $form_id, $this->id );
 		$canvas_id = $field_id . '_embed_pdf_gravityforms';
 
+		if ( $this->showAllPages ) {
+			// Every page is visible, so there is nothing to page through.
+			$paging = sprintf(
+				'<span class="paging">%2$s <span id="%1$s_page_count"></span></span> ',
+				esc_attr( $canvas_id ),
+				esc_html__( 'Pages:', 'embed-pdf-gravityforms' )
+			);
+		} else {
+			$paging = sprintf(
+				'<span class="page"><button type="button" class="button" onclick="return false" id="%1$s_prev" data-field="%5$s" data-form="%6$s" title="%2$s">%2$s</button> <button type="button" class="button" onclick="return false" id="%1$s_next" data-field="%5$s" data-form="%6$s" title="%3$s">%3$s</button></span> '
+					. '<span class="paging">%4$s <span id="%1$s_page_num"></span> / <span id="%1$s_page_count"></span></span> ',
+				/* 1 */ esc_attr( $canvas_id ),
+				/* 2 */ esc_html__( 'Previous', 'embed-pdf-gravityforms' ),
+				/* 3 */ esc_html__( 'Next', 'embed-pdf-gravityforms' ),
+				/* 4 */ esc_html__( 'Page:', 'embed-pdf-gravityforms' ),
+				/* 5 */ esc_attr( $this->id ),
+				/* 6 */ esc_attr( $form_id )
+			);
+		}
+
 		// Output the viewer canvas and controls.
 		return sprintf(
 			'<div class="ginput_container ginput_container_pdf_viewer"><div class="epdf-controls-container">'
 				// Paging controls.
-				. '<span class="page"><button type="button" class="button" onclick="return false" id="%1$s_prev" data-field="%7$s" data-form="%10$s" title="%2$s">%2$s</button> <button type="button" class="button" onclick="return false" id="%1$s_next" data-field="%7$s" data-form="%10$s" title="%3$s">%3$s</button></span> '
-				. '<span class="paging">%4$s <span id="%1$s_page_num"></span> / <span id="%1$s_page_count"></span></span> '
+				. '%2$s'
 				// Zoom controls.
-				. '<span class="zoom"><button type="button" class="button" onclick="return false" id="%1$s_zoom_out" data-field="%7$s" data-form="%10$s" title="%5$s">%5$s</button> <button type="button" class="button" onclick="return false" id="%1$s_zoom_in" data-field="%7$s" data-form="%10$s" title="%6$s">%6$s</button></span>'
+				. '<span class="zoom"><button type="button" class="button" onclick="return false" id="%1$s_zoom_out" data-field="%5$s" data-form="%8$s" title="%3$s">%3$s</button> <button type="button" class="button" onclick="return false" id="%1$s_zoom_in" data-field="%5$s" data-form="%8$s" title="%4$s">%4$s</button></span>'
 				. '</div>'
-				. '<div class="epdf-container"><canvas id="%1$s" class="epdf" data-initial-scale="%9$s" data-page-num="1" data-page-pending="" data-rendering="false" data-field="%7$s" data-form="%10$s"></canvas></div>'
-				. '<input id="input_%10$s_%7$s" name="input_%7$s" type="hidden" value="%8$s">'
+				. '<div class="epdf-container%9$s"><canvas id="%1$s" class="epdf" data-initial-scale="%7$s" data-page-num="1" data-page-pending="" data-rendering="false" data-field="%5$s" data-form="%8$s"%10$s></canvas></div>'
+				. '<input id="input_%8$s_%5$s" name="input_%5$s" type="hidden" value="%6$s">'
 				. '</div>',
 			/* 1 */ esc_attr( $canvas_id ),
-			/* 2 */ esc_html__( 'Previous', 'embed-pdf-gravityforms' ),
-			/* 3 */ esc_html__( 'Next', 'embed-pdf-gravityforms' ),
-			/* 4 */ esc_html__( 'Page:', 'embed-pdf-gravityforms' ),
-			/* 5 */ esc_html__( 'Zoom Out', 'embed-pdf-gravityforms' ),
-			/* 6 */ esc_html__( 'Zoom In', 'embed-pdf-gravityforms' ),
-			/* 7 */ esc_attr( $this->id ),
-			/* 8 */ esc_attr( $url ),
-			/* 9 */ esc_attr( $this->initialScale ?? GF_Addon_PDF_Viewer::DEFAULT_SCALE_VALUE ),
-			/*10 */ esc_attr( $form_id )
+			/* 2 */ $paging,
+			/* 3 */ esc_html__( 'Zoom Out', 'embed-pdf-gravityforms' ),
+			/* 4 */ esc_html__( 'Zoom In', 'embed-pdf-gravityforms' ),
+			/* 5 */ esc_attr( $this->id ),
+			/* 6 */ esc_attr( $url ),
+			/* 7 */ esc_attr( $this->initialScale ?? GF_Addon_PDF_Viewer::DEFAULT_SCALE_VALUE ),
+			/* 8 */ esc_attr( $form_id ),
+			/* 9 */ $this->showAllPages ? ' epdf-stacked' : '',
+			/*10 */ $this->showAllPages ? ' data-show-all-pages="true"' : ''
 		);
 	}
 
@@ -255,6 +275,7 @@ class GF_Field_PDF_Viewer extends GF_Field {
 			$this->initialScale = GF_Addon_PDF_Viewer::DEFAULT_SCALE_VALUE;
 		}
 		$this->initialScale = GFCommon::to_number( $this->initialScale );
+		$this->showAllPages = (bool) $this->showAllPages;
 	}
 }
 GF_Fields::register( new GF_Field_PDF_Viewer() );

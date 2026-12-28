@@ -114,6 +114,15 @@
 			elements[1].dispatchEvent(new Event('input'));
 		}
 
+		// Populate show all pages setting.
+		var showAllPagesEl = document.getElementById( 'field_show_all_pages' );
+		if ( showAllPagesEl ) {
+			showAllPagesEl.checked = !! field.showAllPages;
+			showAllPagesEl.onchange = function() {
+				SetFieldProperty( 'showAllPages', this.checked );
+			};
+		}
+
 		// Launch an upload media modal when the Choose PDF button is clicked.
 		elements.push(document.getElementById('choose_pdf_url'));
 		if ( elements[2] ) {

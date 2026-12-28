@@ -33,6 +33,8 @@
 	 */
 	var pdfDocs = {};
 	var pdfLoadingTasks = {};
+	// Viewers showing all pages, see showAllPages().
+	var pdfStacks = {};
 
 	/**
 	 * Private Methods
@@ -156,6 +158,180 @@
 		document.getElementById( epdfInstance.id + '_page_num').textContent = pageNum;
 	}
 
+	/**
+	 * Does this viewer show every page stacked vertically?
+	 *
+	 * @param {HTMLCanvasElement} epdfInstance
+	 * @returns {boolean}
+	 */
+	function isStacked( epdfInstance ) {
+		return 'true' === epdfInstance.dataset.showAllPages;
+	}
+
+	/**
+	 * Adds a canvas for each page after the first. Pages are drawn as they
+	 * approach the viewport and cleared after they leave it because browsers
+	 * limit the memory canvases can use, and long PDFs would exceed it.
+	 *
+	 * @param {HTMLCanvasElement} epdfInstance The canvas for page one.
+	 * @returns void
+	 */
+	function showAllPages( epdfInstance ) {
+		var key = viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form );
+		var pdfDoc = pdfDocs[key];
+
+		// Page one's size is the estimate for pages not yet drawn.
+		pdfDoc.getPage( 1 ).then( function( firstPage ) {
+			if ( pdfDocs[key] !== pdfDoc ) {
+				return;
+			}
+			removeStack( key );
+			var size = firstPage.getViewport( { scale: 1 } );
+			var stack = { pdfDoc: pdfDoc, pages: [] };
+			var previous = epdfInstance;
+			for ( var num = 1; num <= pdfDoc.numPages; num++ ) {
+				var canvas = epdfInstance;
+				if ( num > 1 ) {
+					canvas = document.createElement( 'canvas' );
+					canvas.className = 'epdf-page';
+					previous.after( canvas );
+					previous = canvas;
+				}
+				var page = { num: num, canvas: canvas, width: size.width, height: size.height, near: false, renderTask: null, renderId: 0 };
+				stack.pages.push( page );
+				sizeStackedPage( page, pdfDoc.currentScaleValue );
+				clearStackedPage( page );
+			}
+			stack.observer = new IntersectionObserver( function( entries ) {
+				entries.forEach( function( entry ) {
+					var page = stack.pages.find( function( p ) { return p.canvas === entry.target; } );
+					if ( page.near === entry.isIntersecting ) {
+						return;
+					}
+					page.near = entry.isIntersecting;
+					if ( page.near ) {
+						renderStackedPage( stack, page );
+					} else {
+						clearStackedPage( page );
+					}
+				});
+			}, { rootMargin: '100% 0px' } );
+			pdfStacks[key] = stack;
+			stack.pages.forEach( function( page ) {
+				stack.observer.observe( page.canvas );
+			});
+		}).catch( logStackError );
+	}
+
+	/**
+	 * Sets the displayed size of a page, whether or not it is drawn.
+	 */
+	function sizeStackedPage( page, scale ) {
+		page.canvas.style.width = Math.floor( page.width * scale ) + 'px';
+		page.canvas.style.aspectRatio = page.width + ' / ' + page.height;
+	}
+
+	/**
+	 * Draws one page of a viewer showing all pages.
+	 */
+	function renderStackedPage( stack, page ) {
+		clearStackedPage( page );
+		var renderId = page.renderId;
+		stack.pdfDoc.getPage( page.num ).then( function( pdfPage ) {
+			// Has the page been cleared or drawn again since?
+			if ( renderId !== page.renderId ) {
+				return;
+			}
+			var scale = Number( stack.pdfDoc.currentScaleValue );
+			var size = pdfPage.getViewport( { scale: 1 } );
+			var viewport = pdfPage.getViewport( { scale: scale } );
+			page.width = size.width;
+			page.height = size.height;
+			sizeStackedPage( page, scale );
+			page.canvas.width = viewport.width;
+			page.canvas.height = viewport.height;
+			page.renderTask = pdfPage.render( {
+				canvasContext: page.canvas.getContext( '2d' ),
+				canvas: page.canvas,
+				viewport: viewport
+			} );
+			return page.renderTask.promise.then( function() {
+				window.dispatchEvent( new CustomEvent( 'epdf_gf_render_page', {
+					detail: {
+						page: String( page.num ),
+						scale: stack.pdfDoc.currentScaleValue,
+					},
+				}));
+			});
+		}).catch( function( error ) {
+			// Canceling a render rejects its promise.
+			if ( renderId === page.renderId ) {
+				logStackError( error );
+			}
+		});
+	}
+
+	/**
+	 * Stops drawing a page and frees its memory. The page keeps its size.
+	 */
+	function clearStackedPage( page ) {
+		page.renderId++;
+		if ( page.renderTask ) {
+			page.renderTask.cancel();
+			page.renderTask = null;
+		}
+		page.canvas.width = 0;
+		page.canvas.height = 0;
+	}
+
+	/**
+	 * Removes the canvases added by showAllPages().
+	 */
+	function removeStack( key ) {
+		var stack = pdfStacks[key];
+		if ( ! stack ) {
+			return;
+		}
+		stack.observer.disconnect();
+		stack.pages.forEach( function( page ) {
+			clearStackedPage( page );
+			if ( page.num > 1 ) {
+				page.canvas.remove();
+			}
+		});
+		delete pdfStacks[key];
+	}
+
+	function logStackError( error ) {
+		if ( epdf_gf_pdf_viewer_strings.script_debug ) {
+			console.error( '[Embed PDF for Gravity Forms] Rendering a page failed.' );
+			console.error( error );
+		}
+	}
+
+	/**
+	 * Draws a viewer again after its scale changes.
+	 *
+	 * @param {HTMLCanvasElement} epdfInstance
+	 * @returns void
+	 */
+	function renderScale( epdfInstance ) {
+		if ( ! isStacked( epdfInstance ) ) {
+			renderPage( epdfInstance, Number( epdfInstance.dataset.pageNum ) );
+			return;
+		}
+		var stack = pdfStacks[viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form )];
+		if ( ! stack ) {
+			return;
+		}
+		stack.pages.forEach( function( page ) {
+			sizeStackedPage( page, stack.pdfDoc.currentScaleValue );
+			if ( page.near ) {
+				renderStackedPage( stack, page );
+			}
+		});
+	}
+
 	function scaleDeltaDefault() {
 		return 1.1;
 	}
@@ -218,6 +394,7 @@
 			pdfLoadingTasks[key] = null;
 		}
 		pdfDocs[key] = null;
+		removeStack( key );
 		// Disable the paging and zoom controls.
 		toggleControlEventListeners( epdfInstance.id, false );
 	}
@@ -258,6 +435,7 @@
 		 */
 		if ( pdfLoadingTasks[key] ) {
 			pdfLoadingTasks[key].destroy();
+			removeStack( key );
 		}
 		var loadingTask = pdfjsLib.getDocument({ url: urlEl.value, verbosity: 0 });
 		pdfLoadingTasks[key] = loadingTask;
@@ -269,6 +447,11 @@
 			pdfDocs[key] = pdfDoc_;
 			document.getElementById( epdfInstance.id + '_page_count').textContent = pdfDocs[key].numPages;
 			pdfDocs[key].currentScaleValue = epdfInstance.dataset.initialScale;
+
+			if ( isStacked( epdfInstance ) ) {
+				showAllPages( epdfInstance );
+				return;
+			}
 
 			// Blow up the canvas to 100% width before rendering
 			epdfInstance.style.width = '100%';
@@ -358,7 +541,7 @@
 		newScale = Math.ceil(newScale * 10) / 10;
 		newScale = Math.min(scaleMax(), newScale);
 		pdfDocs[viewerKey( e.target.dataset.field, e.target.dataset.form )].currentScaleValue = newScale;
-		renderPage(epdfInstance, Number(epdfInstance.dataset.pageNum));
+		renderScale( epdfInstance );
 	
 		// Dispatch an event about the new scale value.
 		const event = new CustomEvent( 'epdf_gf_scale_value', { detail: newScale });
@@ -381,7 +564,7 @@
 		newScale = Math.floor(newScale * 10) / 10;
 		newScale = Math.max(scaleMin(), newScale);
 		pdfDocs[viewerKey( e.target.dataset.field, e.target.dataset.form )].currentScaleValue = newScale;
-		renderPage(epdfInstance, Number(epdfInstance.dataset.pageNum));
+		renderScale( epdfInstance );
 	
 		// Dispatch an event about the new scale value.
 		const event = new CustomEvent( 'epdf_gf_scale_value', { detail: newScale });

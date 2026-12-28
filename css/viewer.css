@@ -16,6 +16,15 @@ canvas.epdf{
 	border: 1px solid #e6e6e6;
 }
 
+/* Viewers showing all pages */
+.epdf-stacked canvas{
+	display: block;
+	border: 1px solid #e6e6e6;
+}
+.epdf-stacked canvas + canvas{
+	margin-top: 1em;
+}
+
 /* Mimic the .gform_footer input styles from Gravity Forms core */
 .ginput_container_pdf_viewer button{
 	/* -webkit-appearance: none !important; */

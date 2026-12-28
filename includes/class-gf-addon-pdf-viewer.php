@@ -249,6 +249,17 @@ if ( class_exists( 'GFAddOn' ) ) {
 				<small><?php esc_html_e( 'Loading too small to read? Increase this value to zoom in.', 'embed-pdf-gravityforms' ); ?></small>
 			</div>
 			</li><?php
+
+			// Show all pages.
+			?><li class="show_all_pages_setting field_setting">
+			<input type="checkbox" id="field_show_all_pages" />
+			<label for="field_show_all_pages" class="inline">
+				<?php esc_html_e( 'Show all pages', 'embed-pdf-gravityforms' ); ?>
+			</label>
+			<div>
+				<small><?php esc_html_e( 'Stacks pages vertically instead of showing one at a time.', 'embed-pdf-gravityforms' ); ?></small>
+			</div>
+			</li><?php
 		}
 
 		/**
