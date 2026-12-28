@@ -141,6 +141,55 @@ if ( class_exists( 'GFAddOn' ) ) {
 
 			// pdf.js ships as ESM; force type="module" on its script tag.
 			add_filter( 'script_loader_tag', array( $this, 'script_loader_tag_module' ), 10, 3 );
+
+			// Load the viewer in the block editor, including its iframe.
+			add_action( 'enqueue_block_assets', array( $this, 'enqueue_block_editor_viewer' ) );
+		}
+
+		/**
+		 * Enqueues the viewer scripts and styles in the block editor so PDFs
+		 * load in Form block previews. Scripts enqueued on this hook also run
+		 * inside the editor's iframe, where the previews are.
+		 *
+		 * @return void
+		 */
+		public function enqueue_block_editor_viewer() {
+			// This hook also fires on the front end, where the add-on framework enqueues.
+			if ( ! is_admin() || ! GFCommon::is_block_editor_page() || ! $this->has_viewer_field() ) {
+				return;
+			}
+
+			foreach ( $this->scripts() as $script ) {
+				if ( ! in_array( $script['handle'] ?? '', array( 'epdf_gf_pdfjs', 'epdf_gf_pdf_viewer' ), true ) ) {
+					continue;
+				}
+				// This hook fires more than once. Avoid localizing twice.
+				if ( ! wp_script_is( $script['handle'], 'registered' ) ) {
+					wp_register_script( $script['handle'], $script['src'], $script['deps'], $script['version'], $script['in_footer'] ?? false );
+					wp_localize_script( $script['handle'], $script['handle'] . '_strings', $script['strings'] );
+				}
+				wp_enqueue_script( $script['handle'] );
+			}
+
+			foreach ( $this->styles() as $style ) {
+				if ( 'embed-pdf-gravityforms-field' === ( $style['handle'] ?? '' ) ) {
+					wp_enqueue_style( $style['handle'], $style['src'], array(), $style['version'] );
+				}
+			}
+		}
+
+		/**
+		 * Does any active form contain a PDF Viewer field?
+		 *
+		 * @return bool
+		 */
+		protected function has_viewer_field() {
+			foreach ( GFAPI::get_forms() as $form ) {
+				if ( GFCommon::get_fields_by_type( $form, array( self::FIELD_TYPE ) ) ) {
+					return true;
+				}
+			}
+			return false;
 		}
 
 		/**
@@ -321,8 +370,9 @@ if ( class_exists( 'GFAddOn' ) ) {
 					'version' => $this->_version,
 					'deps'    => array( 'jquery', 'epdf_gf_pdfjs', 'wp-i18n' ),
 					'strings' => array(
-						'field_type'   => self::FIELD_TYPE,
-						'script_debug' => defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG,
+						'field_type'      => self::FIELD_TYPE,
+						'script_debug'    => defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG,
+						'is_block_editor' => is_admin() && GFCommon::is_block_editor_page(),
 					),
 					'enqueue' => array(
 						array(

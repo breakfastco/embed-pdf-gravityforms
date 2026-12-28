@@ -3,11 +3,13 @@
 	// Spin up script. Initializes all the viewers after the ESM bootstrap loads.
 	window.addEventListener( 'epdf_gf_pdfjs_worker_set', function(e) {
 		initViewers();
+		maybeObserveBlockEditor();
 	});
 
 	// If the module finished before this classic script registered its listener.
 	if ( 'undefined' !== typeof pdfjsLib ) {
 		initViewers();
+		maybeObserveBlockEditor();
 	}
 
 	/**
@@ -50,6 +52,30 @@
 		document.querySelectorAll( selector ).forEach( function( el ) {
 			epdfGf.loadPreview( el.dataset.field, el.dataset.form );
 		});
+	}
+
+	/**
+	 * The block editor inserts form previews after this script runs, and
+	 * replaces them each time block settings change. No Gravity Forms events
+	 * fire there, so watch the document for new viewers.
+	 *
+	 * @returns void
+	 */
+	function maybeObserveBlockEditor() {
+		if ( ! epdf_gf_pdf_viewer_strings.is_block_editor ) {
+			return;
+		}
+		// Each canvas is loaded once. Rendering also changes the document.
+		var seen = new WeakSet( document.querySelectorAll( '.epdf-container canvas.epdf' ) );
+		new MutationObserver( function() {
+			document.querySelectorAll( '.epdf-container canvas.epdf' ).forEach( function( el ) {
+				if ( seen.has( el ) ) {
+					return;
+				}
+				seen.add( el );
+				epdfGf.loadPreview( el.dataset.field, el.dataset.form );
+			});
+		}).observe( document.documentElement, { childList: true, subtree: true } );
 	}
 
 	/**
@@ -236,6 +262,10 @@
 		var loadingTask = pdfjsLib.getDocument({ url: urlEl.value, verbosity: 0 });
 		pdfLoadingTasks[key] = loadingTask;
 		loadingTask.promise.then(function(pdfDoc_) {
+			if ( pdfLoadingTasks[key] !== loadingTask ) {
+				// A newer load replaced this one.
+				return;
+			}
 			pdfDocs[key] = pdfDoc_;
 			document.getElementById( epdfInstance.id + '_page_count').textContent = pdfDocs[key].numPages;
 			pdfDocs[key].currentScaleValue = epdfInstance.dataset.initialScale;
@@ -249,6 +279,10 @@
 			// Disable the Previous or Next buttons depending on page count.
 			togglePrevNextButtons(epdfInstance);
 		}).catch(function(error){
+			if ( pdfLoadingTasks[key] !== loadingTask ) {
+				// A newer load replaced this one, this is not a failure.
+				return;
+			}
 			if ( epdf_gf_pdf_viewer_strings.script_debug ) {
 				console.error( '[Embed PDF for Gravity Forms] Preview failed.' );
 				console.error( error );
@@ -262,7 +296,8 @@
 					msg += ' <a href="https://breakfastco.xyz/embed-pdf-gravityforms/#troubleshooting">' + __( 'Troubleshooting →', 'embed-pdf-gravityforms' ) + '</a>';
 				}
 				msg += '</p>';
-				el.innerHTML += msg;
+				// Don't rewrite innerHTML, that replaces the canvas with a new one.
+				el.insertAdjacentHTML( 'beforeend', msg );
 			}
 			// Hide the broken controls.
 			const controlEls = document.querySelectorAll( '#' + fieldElementId + ' .epdf-controls-container, #' + fieldElementId + ' .epdf-container' ).forEach( function( el ) { el.style.display ='none'; });
