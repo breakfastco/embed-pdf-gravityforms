@@ -22,11 +22,12 @@
 	/**
 	 * Private Members
 	 *
-	 * Both are keyed by viewerKey() because field IDs are only unique within a
+	 * All are keyed by viewerKey() because field IDs are only unique within a
 	 * form, and a page can contain more than one form.
 	 */
 	var pdfDocs = {};
 	var pdfLoadingTasks = {};
+	var pdfRenders = {};
 	// Matches only this plugin's viewers. Embed PDF for WPForms uses the same classes.
 	const viewerSelector = '.epdf-container canvas.epdf[id$="_embed_pdf_gravityforms"]';
 	// Viewers showing all pages, see showAllPages().
@@ -92,62 +93,60 @@
 	}
 
 	/**
-	 * If another page rendering in progress, waits until the rendering is
-	 * finised. Otherwise, executes rendering immediately.
-	 */
-	function queueRenderPage(epdfInstance) {
-		if ('true' === epdfInstance.dataset.pageRendering) {
-			epdfInstance.dataset.pageNumPending = epdfInstance.dataset.pageNum;
-		} else {
-			renderPage(epdfInstance, Number(epdfInstance.dataset.pageNum));
-		}
-	}
-	
-	/**
 	 * Get page info from document, resize canvas accordingly, and render page.
-	 * @param num Page number.
+	 * Replaces a render in progress because pdf.js will not draw on the same
+	 * canvas twice at once.
+	 *
+	 * @param {HTMLCanvasElement} epdfInstance
+	 * @param {number} pageNum Page number.
+	 * @returns void
 	 */
 	function renderPage( epdfInstance, pageNum ) {
 		if ( isNaN( Number(pageNum) ) ) {
 			pageNum = 1;
 		}
-		epdfInstance.dataset.pageRendering = true;
+		var key = viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form );
+		var pdfDoc = pdfDocs[key];
+		if ( pdfRenders[key] && pdfRenders[key].task ) {
+			pdfRenders[key].task.cancel();
+		}
+		var render = { task: null };
+		pdfRenders[key] = render;
+
 		// Using promise to fetch the page
-		pdfDocs[viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form )].getPage(pageNum).then(function(page) {
-			var viewport = page.getViewport({scale: pdfDocs[viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form )].currentScaleValue});
-			epdfInstance.height = viewport.height;
+		pdfDoc.getPage(pageNum).then(function(page) {
+			if ( pdfRenders[key] !== render ) {
+				// A newer render replaced this one.
+				return;
+			}
+			var viewport = page.getViewport({scale: pdfDoc.currentScaleValue});
 			epdfInstance.width = viewport.width;
+			epdfInstance.height = viewport.height;
+			epdfInstance.style.width = Math.floor( viewport.width ) + 'px';
 
 			// Render PDF page into canvas context (pdf.js v4+ requires canvas).
-			var renderContext = {
+			render.task = page.render({
 				canvasContext: epdfInstance.getContext('2d'),
 				canvas: epdfInstance,
 				viewport: viewport
-			};
-			var renderTask = page.render(renderContext);
+			});
 
 			// Wait for rendering to finish
-			renderTask.promise.then(function() {
-				epdfInstance.dataset.pageRendering = false;
-				if (epdfInstance.dataset.pageNumPending !== '') {
-					// New page rendering is pending
-					renderPage(epdfInstance, Number(epdfInstance.dataset.pageNumPending));
-					epdfInstance.dataset.pageNumPending = '';
-				}
-
-				// Set the canvas width once or else zoom in and out break
-				epdfInstance.style.width = '100%';
-				epdfInstance.style.width = epdfInstance.width + 'px';
-
+			return render.task.promise.then(function() {
 				// Dispatch an event after a page render.
 				const event = new CustomEvent( 'epdf_gf_render_page', {
 					detail: {
 						page: epdfInstance.dataset.pageNum,
-						scale: pdfDocs[viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form )].currentScaleValue,
+						scale: pdfDoc.currentScaleValue,
 					},
 				});
 				window.dispatchEvent(event);
 			});
+		}).catch(function(error) {
+			// Canceling a render rejects its promise.
+			if ( pdfRenders[key] === render ) {
+				logRenderError( error );
+			}
 		});
 
 		// Update page counters
@@ -216,7 +215,7 @@
 			stack.pages.forEach( function( page ) {
 				stack.observer.observe( page.canvas );
 			});
-		}).catch( logStackError );
+		}).catch( logRenderError );
 	}
 
 	/**
@@ -262,7 +261,7 @@
 		}).catch( function( error ) {
 			// Canceling a render rejects its promise.
 			if ( renderId === page.renderId ) {
-				logStackError( error );
+				logRenderError( error );
 			}
 		});
 	}
@@ -298,7 +297,7 @@
 		delete pdfStacks[key];
 	}
 
-	function logStackError( error ) {
+	function logRenderError( error ) {
 		if ( epdf_gf_pdf_viewer_strings.script_debug ) {
 			console.error( '[Embed PDF for Gravity Forms] Rendering a page failed.' );
 			console.error( error );
@@ -498,7 +497,7 @@
 			return;
 		}
 		epdfInstance.dataset.pageNum--;
-		queueRenderPage(epdfInstance);
+		renderPage(epdfInstance, Number(epdfInstance.dataset.pageNum));
 		togglePrevNextButtons(epdfInstance);
 	}
 
@@ -517,7 +516,7 @@
 			return;
 		}
 		epdfInstance.dataset.pageNum++;
-		queueRenderPage(epdfInstance);
+		renderPage(epdfInstance, Number(epdfInstance.dataset.pageNum));
 		togglePrevNextButtons(epdfInstance);
 	}
 
