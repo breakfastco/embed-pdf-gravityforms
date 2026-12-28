@@ -5,7 +5,7 @@ Tags: gravityforms, gravity forms, pdf, inkless
 Requires at least: 4.0
 Tested up to: 7.1.4
 Requires PHP: 7.0
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
  
@@ -56,6 +56,10 @@ Please create an [Issue on Github](https://github.com/breakfastco/embed-pdf-grav
 
 
 == Changelog ==
+
+= 1.2.1 =
+* [Fixed] Fixes blurry PDFs on phones and other high resolution screens.
+* [Fixed] Fixes pages left at the wrong size after pressing the zoom buttons quickly.
 
 = 1.2.0 =
 * [Added] Adds a "Show all pages" setting to the PDF Viewer field. Stacks all pages vertically and replaces the previous and next buttons with a page count. Off by default.
@@ -125,6 +129,9 @@ Please create an [Issue on Github](https://github.com/breakfastco/embed-pdf-grav
 
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Fixes blurry PDFs on phones and other high resolution screens.
 
 = 1.2.0 =
 Adds a setting to show all pages of a PDF stacked vertically. Fixes viewers in the block editor and on pages with more than one form. Bumps tested up to version to 7.1.4.
