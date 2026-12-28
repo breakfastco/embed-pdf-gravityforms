@@ -2,7 +2,7 @@
 
 Contributors: salzano
 Tags: gravityforms, gravity forms, pdf, inkless
-Requires at least: 4.0
+Requires at least: 5.0
 Tested up to: 7.1.4
 Requires PHP: 7.0
 Stable tag: 1.2.1

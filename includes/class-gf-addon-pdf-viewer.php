@@ -170,6 +170,7 @@ if ( class_exists( 'GFAddOn' ) ) {
 				}
 				wp_enqueue_script( $script['handle'] );
 			}
+			$this->set_script_translations();
 
 			foreach ( $this->styles() as $style ) {
 				if ( 'embed-pdf-gravityforms-field' === ( $style['handle'] ?? '' ) ) {
@@ -348,6 +349,17 @@ if ( class_exists( 'GFAddOn' ) ) {
 		}
 
 		/**
+		 * Loads translations for the strings in our JavaScript files. Handles
+		 * that are not registered are ignored.
+		 *
+		 * @return void
+		 */
+		public function set_script_translations() {
+			wp_set_script_translations( 'epdf_gf_pdf_viewer', 'embed-pdf-gravityforms' );
+			wp_set_script_translations( 'epdf_gf_form_editor', 'embed-pdf-gravityforms' );
+		}
+
+		/**
 		 * Return the scripts which should be enqueued.
 		 *
 		 * @return array
@@ -376,34 +388,36 @@ if ( class_exists( 'GFAddOn' ) ) {
 					),
 				),
 				array(
-					'handle'  => 'epdf_gf_pdf_viewer',
-					'src'     => plugins_url( "js/field-pdf-viewer{$min}.js", EMBED_PDF_GRAVITYFORMS_PATH ),
-					'version' => $this->_version,
-					'deps'    => array( 'jquery', 'epdf_gf_pdfjs', 'wp-i18n' ),
-					'strings' => array(
+					'handle'   => 'epdf_gf_pdf_viewer',
+					'callback' => array( $this, 'set_script_translations' ),
+					'src'      => plugins_url( "js/field-pdf-viewer{$min}.js", EMBED_PDF_GRAVITYFORMS_PATH ),
+					'version'  => $this->_version,
+					'deps'     => array( 'jquery', 'epdf_gf_pdfjs', 'wp-i18n' ),
+					'strings'  => array(
 						'field_type'      => self::FIELD_TYPE,
 						'script_debug'    => defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG,
 						'is_block_editor' => is_admin() && GFCommon::is_block_editor_page(),
 					),
-					'enqueue' => array(
+					'enqueue'  => array(
 						array(
 							'field_types' => array( self::FIELD_TYPE ),
 						),
 					),
 				),
 				array(
-					'handle'  => 'epdf_gf_form_editor',
-					'src'     => plugins_url( "js/form-editor{$min}.js", EMBED_PDF_GRAVITYFORMS_PATH ),
-					'version' => $this->_version,
-					'deps'    => array( 'jquery', 'wp-i18n' ),
-					'strings' => array(
+					'handle'   => 'epdf_gf_form_editor',
+					'callback' => array( $this, 'set_script_translations' ),
+					'src'      => plugins_url( "js/form-editor{$min}.js", EMBED_PDF_GRAVITYFORMS_PATH ),
+					'version'  => $this->_version,
+					'deps'     => array( 'jquery', 'wp-i18n' ),
+					'strings'  => array(
 						'field_type'       => self::FIELD_TYPE,
 						'site_url'         => site_url(),
 						'can_upload_files' => current_user_can( 'upload_files' ),
 						'ajax_url'         => admin_url( 'admin-ajax.php' ),
 						'nonce'            => wp_create_nonce( 'epdf_gf_download_pdf_media' ),
 					),
-					'enqueue' => array(
+					'enqueue'  => array(
 						array(
 							'admin_page' => 'form_editor',
 						),
