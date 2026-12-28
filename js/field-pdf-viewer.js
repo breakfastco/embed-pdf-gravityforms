@@ -25,9 +25,12 @@
 
 	/**
 	 * Private Members
+	 *
+	 * Both are keyed by viewerKey() because field IDs are only unique within a
+	 * form, and a page can contain more than one form.
 	 */
-	var pdfDocs = [];
-	var pdfLoadingTasks = [];
+	var pdfDocs = {};
+	var pdfLoadingTasks = {};
 
 	/**
 	 * Private Methods
@@ -47,6 +50,17 @@
 		document.querySelectorAll( selector ).forEach( function( el ) {
 			epdfGf.loadPreview( el.dataset.field, el.dataset.form );
 		});
+	}
+
+	/**
+	 * Identifies a viewer among all forms on the page.
+	 *
+	 * @param {string|number} fieldId
+	 * @param {string|number} formId
+	 * @returns {string}
+	 */
+	function viewerKey( fieldId, formId ) {
+		return formId + '_' + fieldId;
 	}
 
 	function canvasElement( fieldId, formId ) {
@@ -75,8 +89,8 @@
 		}
 		epdfInstance.dataset.pageRendering = true;
 		// Using promise to fetch the page
-		pdfDocs[epdfInstance.dataset.field].getPage(pageNum).then(function(page) {
-			var viewport = page.getViewport({scale: pdfDocs[epdfInstance.dataset.field].currentScaleValue});
+		pdfDocs[viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form )].getPage(pageNum).then(function(page) {
+			var viewport = page.getViewport({scale: pdfDocs[viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form )].currentScaleValue});
 			epdfInstance.height = viewport.height;
 			epdfInstance.width = viewport.width;
 
@@ -105,7 +119,7 @@
 				const event = new CustomEvent( 'epdf_gf_render_page', {
 					detail: {
 						page: epdfInstance.dataset.pageNum,
-						scale: pdfDocs[epdfInstance.dataset.field].currentScaleValue,
+						scale: pdfDocs[viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form )].currentScaleValue,
 					},
 				});
 				window.dispatchEvent(event);
@@ -130,7 +144,7 @@
 
 	function togglePrevNextButtons( epdfInstance ) {
 		document.getElementById( epdfInstance.id + '_prev').disabled = ( 1 == epdfInstance.dataset.pageNum );
-		document.getElementById( epdfInstance.id + '_next').disabled = ( epdfInstance.dataset.pageNum == pdfDocs[epdfInstance.dataset.field].numPages );
+		document.getElementById( epdfInstance.id + '_next').disabled = ( epdfInstance.dataset.pageNum == pdfDocs[viewerKey( epdfInstance.dataset.field, epdfInstance.dataset.form )].numPages );
 	}
 
 	/**
@@ -168,15 +182,16 @@
 		if ( null == epdfInstance ) {
 			return;
 		}
+		var key = viewerKey( fieldId, formId );
 		var vctx = epdfInstance.getContext('2d');
 		// Clear the canvas so we don't layer them.
 		vctx.clearRect(0, 0, epdfInstance.width, epdfInstance.height);
 		// Destroy the loading task/document so it can't be rendered again.
-		if ( pdfLoadingTasks[fieldId] ) {
-			pdfLoadingTasks[fieldId].destroy();
-			pdfLoadingTasks[fieldId] = null;
+		if ( pdfLoadingTasks[key] ) {
+			pdfLoadingTasks[key].destroy();
+			pdfLoadingTasks[key] = null;
 		}
-		pdfDocs[fieldId] = null;
+		pdfDocs[key] = null;
 		// Disable the paging and zoom controls.
 		toggleControlEventListeners( epdfInstance.id, false );
 	}
@@ -190,6 +205,7 @@
 	 */
 	epdfGf.loadPreview = function( fieldId, formId ) {
 		var epdfInstance = canvasElement( fieldId, formId );
+		var key = viewerKey( fieldId, formId );
 		var fieldElementId = 'field_' + formId + '_' + fieldId;
 		if ( null == epdfInstance ) {
 			// Something is wrong, spin up data for this this preview is missing.
@@ -214,15 +230,15 @@
 		/**
 		 * Asynchronously downloads PDF.
 		 */
-		if ( pdfLoadingTasks[fieldId] ) {
-			pdfLoadingTasks[fieldId].destroy();
+		if ( pdfLoadingTasks[key] ) {
+			pdfLoadingTasks[key].destroy();
 		}
 		var loadingTask = pdfjsLib.getDocument({ url: urlEl.value, verbosity: 0 });
-		pdfLoadingTasks[fieldId] = loadingTask;
+		pdfLoadingTasks[key] = loadingTask;
 		loadingTask.promise.then(function(pdfDoc_) {
-			pdfDocs[fieldId] = pdfDoc_;
-			document.getElementById( epdfInstance.id + '_page_count').textContent = pdfDocs[fieldId].numPages;
-			pdfDocs[fieldId].currentScaleValue = epdfInstance.dataset.initialScale;
+			pdfDocs[key] = pdfDoc_;
+			document.getElementById( epdfInstance.id + '_page_count').textContent = pdfDocs[key].numPages;
+			pdfDocs[key].currentScaleValue = epdfInstance.dataset.initialScale;
 
 			// Blow up the canvas to 100% width before rendering
 			epdfInstance.style.width = '100%';
@@ -283,7 +299,7 @@
 		if ( null == epdfInstance ) {
 			return;
 		}
-		if (Number(epdfInstance.dataset.pageNum) >= pdfDocs[e.target.dataset.field].numPages) {
+		if (Number(epdfInstance.dataset.pageNum) >= pdfDocs[viewerKey( e.target.dataset.field, e.target.dataset.form )].numPages) {
 			return;
 		}
 		epdfInstance.dataset.pageNum++;
@@ -302,11 +318,11 @@
 		if ( null == epdfInstance ) {
 			return;
 		}
-		let newScale = pdfDocs[e.target.dataset.field].currentScaleValue;
+		let newScale = pdfDocs[viewerKey( e.target.dataset.field, e.target.dataset.form )].currentScaleValue;
 		newScale = (newScale * scaleDeltaDefault()).toFixed(2);
 		newScale = Math.ceil(newScale * 10) / 10;
 		newScale = Math.min(scaleMax(), newScale);
-		pdfDocs[e.target.dataset.field].currentScaleValue = newScale;
+		pdfDocs[viewerKey( e.target.dataset.field, e.target.dataset.form )].currentScaleValue = newScale;
 		renderPage(epdfInstance, Number(epdfInstance.dataset.pageNum));
 	
 		// Dispatch an event about the new scale value.
@@ -325,11 +341,11 @@
 		if ( null == epdfInstance ) {
 			return;
 		}
-		let newScale = pdfDocs[e.target.dataset.field].currentScaleValue;
+		let newScale = pdfDocs[viewerKey( e.target.dataset.field, e.target.dataset.form )].currentScaleValue;
 		newScale = (newScale / scaleDeltaDefault()).toFixed(2);
 		newScale = Math.floor(newScale * 10) / 10;
 		newScale = Math.max(scaleMin(), newScale);
-		pdfDocs[e.target.dataset.field].currentScaleValue = newScale;
+		pdfDocs[viewerKey( e.target.dataset.field, e.target.dataset.form )].currentScaleValue = newScale;
 		renderPage(epdfInstance, Number(epdfInstance.dataset.pageNum));
 	
 		// Dispatch an event about the new scale value.
