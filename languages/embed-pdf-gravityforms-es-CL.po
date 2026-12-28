@@ -11,11 +11,28 @@ msgstr ""
 "Language: es_CL\n"
 "Project-Id-Version: Plugins - Embed PDF for Gravity Forms - Stable (latest release)\n"
 
-#: js/form-editor.js:221
+#: includes/class-gf-addon-pdf-viewer.php:257
+msgid "Show all pages"
+msgstr "Mostrar todas las páginas"
+
+#: includes/class-gf-addon-pdf-viewer.php:260
+msgid "Stacks pages vertically instead of showing one at a time."
+msgstr "Apila las páginas verticalmente en lugar de mostrar una a la vez."
+
+#: includes/class-gf-addon-pdf-viewer.php:276
+#: includes/class-gf-addon-pdf-viewer.php:290
+msgid "The download failed"
+msgstr "La descarga falló"
+
+#: includes/class-gf-field-pdf-viewer.php:146
+msgid "Pages:"
+msgstr "Páginas:"
+
+#: js/form-editor.js:230
 msgid "Load"
 msgstr "Cargar"
 
-#: js/form-editor.js:209
+#: js/form-editor.js:218
 msgid "Sorry, you do not have access to the Media Library."
 msgstr "Lo sentimos, no tiene acceso a la Biblioteca Multimedia."
 
@@ -35,27 +52,28 @@ msgstr "Aprende más sobre CORS →"
 msgid "Only PDFs hosted by this website and other websites listing this website in a CORS header ‘Access-Control-Allow-Origin’ can load in the viewer."
 msgstr "Sólo los PDF alojados en este sitio web y otros sitios web que incluyan este sitio web en un header CORS 'Access-Control-Allow-Origin' pueden cargarse."
 
-#: js/form-editor.js:77 js/form-editor.js:153
+#: js/form-editor.js:77
+#: js/form-editor.js:162
 msgid "Please enter a valid URL."
 msgstr "Por favor introduce una URL válida."
 
-#: js/field-pdf-viewer.js:219
+#: js/field-pdf-viewer.js:479
 msgid "Troubleshooting →"
 msgstr "Reportar un problema →"
 
-#: js/field-pdf-viewer.js:217
+#: js/field-pdf-viewer.js:477
 msgid "PDF Viewer Error:"
 msgstr "Error de Visor PDF:"
 
-#: includes/class-gf-field-pdf-viewer.php:181
+#: includes/class-gf-field-pdf-viewer.php:201
 msgid "This is a content placeholder. PDFs are not displayed in the form admin. Preview this form to view the content."
 msgstr "Este es un marcador de contenido. Los PDF no se muestran en el administrador del formulario. Previsualice este formulario para ver el contenido."
 
-#: includes/class-gf-field-pdf-viewer.php:157
+#: includes/class-gf-field-pdf-viewer.php:175
 msgid "Zoom In"
 msgstr "Ampliar"
 
-#: includes/class-gf-field-pdf-viewer.php:156
+#: includes/class-gf-field-pdf-viewer.php:174
 msgid "Zoom Out"
 msgstr "Reducir"
 
@@ -72,62 +90,67 @@ msgid "Previous"
 msgstr "Anterior"
 
 #. translators: 1. Gravity Forms field ID. 2. Gravity Forms form ID.
-#: includes/class-gf-field-pdf-viewer.php:130
+#: includes/class-gf-field-pdf-viewer.php:131
+#, php-format
 msgid "No PDF to load into field %1$s on form %2$s"
 msgstr "Ningún PDF para cargar en el campo %1$s en el formulario %2$s"
 
 #: includes/class-gf-field-pdf-viewer.php:33
-#: includes/class-gf-field-pdf-viewer.php:180
+#: includes/class-gf-field-pdf-viewer.php:200
 msgid "PDF Viewer"
 msgstr "Visor PDF"
 
 #. translators: 1. An external URL.
-#: includes/class-gf-addon-pdf-viewer.php:221
+#: includes/class-gf-addon-pdf-viewer.php:325
+#, php-format
 msgid "Downloaded from %s by Embed PDF for Gravity Forms"
 msgstr "Descargado de %s por Integrador PDF para Gravity Forms"
 
 #. translators: 1. An error message.
-#: includes/class-gf-addon-pdf-viewer.php:197
+#: includes/class-gf-addon-pdf-viewer.php:301
+#, php-format
 msgid "The download failed with error \"%s\""
 msgstr "La descarga falló con el error \"%s\""
 
-#: includes/class-gf-addon-pdf-viewer.php:172
+#: includes/class-gf-addon-pdf-viewer.php:249
 msgid "Loading too small to read? Increase this value to zoom in."
 msgstr "¿Demasiada pequeña para leerla? Aumente este valor para ampliar."
 
-#: includes/class-gf-addon-pdf-viewer.php:168
+#: includes/class-gf-addon-pdf-viewer.php:245
 msgid "Initial Scale"
 msgstr "Escala Inicial"
 
-#: includes/class-gf-addon-pdf-viewer.php:161 js/form-editor.js:219
+#: includes/class-gf-addon-pdf-viewer.php:238
+#: js/form-editor.js:228
 msgid "Choose PDF"
 msgstr "Seleccionar PDF"
 
-#: includes/class-gf-addon-pdf-viewer.php:159
+#: includes/class-gf-addon-pdf-viewer.php:236
 msgid "PDF"
 msgstr "PDF"
 
 #. Author URI of the plugin
-#: embed-pdf-gravityforms.php
+#: embed-pdf-gravityforms.php:7
 msgid "https://breakfastco.xyz"
 msgstr "https://breakfastco.xyz"
 
 #. Author of the plugin
-#: embed-pdf-gravityforms.php
+#: embed-pdf-gravityforms.php:6
 msgid "Breakfast"
 msgstr "Breakfast"
 
 #. Description of the plugin
-#: embed-pdf-gravityforms.php
+#: embed-pdf-gravityforms.php:5
 msgid "Add-on for Gravity Forms. Provides a PDF Viewer field."
 msgstr "Add-on para Gravity Forms. Proporciona un campo de Visor PDF."
 
 #. Plugin URI of the plugin
-#: embed-pdf-gravityforms.php
+#: embed-pdf-gravityforms.php:4
 msgid "https://breakfastco.xyz/embed-pdf-gravityforms/"
 msgstr "https://breakfastco.xyz/embed-pdf-gravityforms/"
 
 #. Plugin Name of the plugin
-#: embed-pdf-gravityforms.php includes/class-gf-field-pdf-viewer.php:68
+#: embed-pdf-gravityforms.php:3
+#: includes/class-gf-field-pdf-viewer.php:68
 msgid "Embed PDF for Gravity Forms"
 msgstr "Integrador PDF para Gravity Forms"
