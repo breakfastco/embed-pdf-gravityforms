@@ -5,7 +5,7 @@ Tags: gravityforms, gravity forms, pdf, inkless
 Requires at least: 5.0
 Tested up to: 7.1.4
 Requires PHP: 7.0
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
  
@@ -56,6 +56,12 @@ Please create an [Issue on Github](https://github.com/breakfastco/embed-pdf-grav
 
 
 == Changelog ==
+
+= 1.2.2 =
+* [Fixed] Loads translations for text in JavaScript files, including PDF error messages and form editor buttons.
+* [Fixed] Stops looking for translations in a folder that does not exist.
+* [Changed] Updates the translation files.
+* [Changed] Raises the minimum WordPress version to 5.0.
 
 = 1.2.1 =
 * [Fixed] Fixes blurry PDFs on phones and other high resolution screens.
@@ -129,6 +135,9 @@ Please create an [Issue on Github](https://github.com/breakfastco/embed-pdf-grav
 
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Translates PDF error messages and form editor buttons. Requires WordPress 5.0 or newer.
 
 = 1.2.1 =
 Fixes blurry PDFs on phones and other high resolution screens.
