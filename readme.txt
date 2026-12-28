@@ -3,9 +3,9 @@
 Contributors: salzano
 Tags: gravityforms, gravity forms, pdf, inkless
 Requires at least: 4.0
-Tested up to: 7.0.2
+Tested up to: 7.1.4
 Requires PHP: 5.6
-Stable tag: 1.1.6
+Stable tag: 1.2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
  
@@ -22,6 +22,8 @@ Embed PDF for Gravity Forms provides a PDF Viewer field type. Include PDF files 
 * Choose PDF from Media Library or provide local URL
 * Set default zoom level
 * Supports multi-page PDFs
+* Show one page at a time or all pages stacked vertically
+* Previews PDFs in the block editor
 * Supports Dynamic Population
 
 = Demo =
@@ -54,6 +56,13 @@ Please create an [Issue on Github](https://github.com/breakfastco/embed-pdf-grav
 
 
 == Changelog ==
+
+= 1.2.0 =
+* [Added] Adds a "Show all pages" setting to the PDF Viewer field. Stacks all pages vertically and replaces the previous and next buttons with a page count. Off by default.
+* [Fixed] Loads PDFs in the block editor when a Gravity Forms block contains a PDF Viewer field.
+* [Fixed] Fixes viewers on pages containing two or more forms when the PDF Viewer fields have the same field ID.
+* [Fixed] Prevents inline scripts attached to pdf.js by other code from being loaded as ES modules.
+* [Changed] Bumps tested up to version to 7.1.4.
 
 = 1.1.6 =
 * [Fixed] Updates pdf.js to 6.2.108.
@@ -112,6 +121,9 @@ Please create an [Issue on Github](https://github.com/breakfastco/embed-pdf-grav
 
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds a setting to show all pages of a PDF stacked vertically. Fixes viewers in the block editor and on pages with more than one form. Bumps tested up to version to 7.1.4.
 
 = 1.1.6 =
 Updates pdf.js to 6.2.108. Fixes viewers on multi-page forms with AJAX enabled. Bumps tested up to version to 7.0.2.
