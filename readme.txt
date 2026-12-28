@@ -4,7 +4,7 @@ Contributors: salzano
 Tags: gravityforms, gravity forms, pdf, inkless
 Requires at least: 4.0
 Tested up to: 7.1.4
-Requires PHP: 5.6
+Requires PHP: 7.0
 Stable tag: 1.2.0
 License: GPLv3
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
@@ -65,6 +65,7 @@ Please create an [Issue on Github](https://github.com/breakfastco/embed-pdf-grav
 * [Fixed] Fixes viewers not loading when pdf.js finishes loading before the viewer script.
 * [Fixed] Stops this plugin from trying to load viewers that belong to Embed PDF for WPForms when both are active.
 * [Changed] Updates the translation files.
+* [Changed] Corrects the minimum PHP version to 7.0.
 * [Changed] Bumps tested up to version to 7.1.4.
 
 = 1.1.6 =
